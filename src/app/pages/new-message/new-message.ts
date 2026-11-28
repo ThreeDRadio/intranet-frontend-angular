@@ -27,9 +27,12 @@ import { MatInputModule } from "@angular/material/input";
 import { MatMenuModule } from "@angular/material/menu";
 import { MatSelectModule } from "@angular/material/select";
 import { MatSlideToggleModule } from "@angular/material/slide-toggle";
-import moment from "moment";
+import moment, { Moment } from "moment";
 import { LONG_DATE_FORMAT } from "../../constants";
 import { UserService } from "../../services/user.service";
+import { MessageBankStore } from "../../store/message-bank.store";
+import { MessageType } from "../../models/message";
+import { DateService } from "../../services/date.service";
 
 @Component({
   selector: "app-new-message",
@@ -51,18 +54,23 @@ import { UserService } from "../../services/user.service";
   ],
   providers: [
     UserService,
+    DateService,
     provideMomentDateAdapter(),
     { provide: MAT_DATE_FORMATS, useValue: LONG_DATE_FORMAT },
   ],
   templateUrl: "./new-message.html",
   styleUrl: "./new-message.scss",
 })
-export class NewMessagePage {
+export class NewMessagePage implements OnInit {
   private userService = inject(UserService);
+  dateService = inject(DateService);
+  mbStore = inject(MessageBankStore);
 
   // Forms
   newMessageForm = new FormGroup({
-    messageTypeControl: new FormControl("", [Validators.required]),
+    messageTypeControl: new FormControl<MessageType | null>(null, [
+      Validators.required,
+    ]),
     codeControl: new FormControl("", [Validators.required]),
     titleControl: new FormControl("", [Validators.required]),
     endCueControl: new FormControl("", [Validators.required]),
@@ -72,7 +80,7 @@ export class NewMessagePage {
   });
 
   readonly messageTypes = computed(() => {
-    return [{ id: 1, name: "test" }];
+    return this.mbStore.types() ?? [];
   });
 
   constructor() {
@@ -82,18 +90,39 @@ export class NewMessagePage {
         this.newMessageForm.controls.producerControl.setValue(user.username);
       }
     });
+
+    effect(() => {
+      if (
+        this.mbStore.upload() !== undefined &&
+        this.mbStore.upload()?.state === "uploaded"
+      ) {
+        const producer =
+          this.newMessageForm.controls.producerControl.getRawValue();
+        this.newMessageForm.reset();
+        this.newMessageForm.controls.audioControl.setValue(null);
+        this.newMessageForm.controls.producerControl.setValue(producer);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.mbStore.fetchTypes();
   }
 
   onSubmit() {
-    if (this.newMessageForm.valid) {
-      // Reset the Angular form controls & validation state
-      // Keep the previous producer in case they would like to do multiple message uploads.
-      const producer =
-        this.newMessageForm.controls.producerControl.getRawValue();
-      this.newMessageForm.reset();
-      this.newMessageForm.controls.audioControl.setValue(null);
-      this.newMessageForm.controls.producerControl.setValue(producer);
-    }
+    if (!this.newMessageForm.valid) return;
+    // Reset the Angular form controls & validation state
+    // Keep the previous producer in case they would like to do multiple message uploads.
+    const producer = this.newMessageForm.controls.producerControl.getRawValue();
+    this.mbStore.uploadNewMessage({
+      mt: this.newMessageForm.controls.messageTypeControl.value,
+      code: this.newMessageForm.controls.codeControl.value,
+      title: this.newMessageForm.controls.titleControl.value,
+      nq: this.newMessageForm.controls.endCueControl.value,
+      fldproducer: producer,
+      expirydate: moment().format("YYYY-MM-DD"),
+      file: this.newMessageForm.controls.audioControl.value,
+    });
   }
 
   onAudioSelected(event: Event): void {
