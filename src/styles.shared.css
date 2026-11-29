@@ -365,7 +365,7 @@
   font-size: 1rem;
 }
 
-.inline-status {
+.inline-update-status {
   display: inline-flex;
   align-items: center;
   gap: 8px; /* Adds clean spacing between the spinner and text */
