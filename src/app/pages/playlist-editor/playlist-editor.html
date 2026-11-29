@@ -24,6 +24,7 @@
       [playlist]="this.playlist()"
       (changed)="onDetailsChanged($event)"
     />
+    @if (loggerStore.playlistSubmission(); as submissionState) { TEST }
   </mat-expansion-panel>
 </mat-accordion>
 <div style="padding-top: 12px">

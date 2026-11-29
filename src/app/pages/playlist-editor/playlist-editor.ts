@@ -140,6 +140,8 @@ export class PlaylistEditorPage implements OnInit {
   }
 
   ngOnInit() {
+    // Clear playlist state
+    this.loggerStore.clearPlaylistSubmission();
     this.loggerStore.fetchAllShows();
     this.loggerStore.fetchPlaylistAndEntries(this.id());
   }
@@ -251,9 +253,16 @@ export class PlaylistEditorPage implements OnInit {
     });
   }
 
-  onDetailsChanged(event) {
+  onDetailsChanged(event: {
+    host: string;
+    date: string;
+    fillIn: boolean;
+    notes: string;
+  }) {
+    const pl = this.playlist();
+    if (pl?.id === undefined) return;
     this.loggerStore.updatePlaylist({
-      ...this.playlist(),
+      ...pl,
       host: event.host,
       date: event.date,
       fillin: event.fillIn,

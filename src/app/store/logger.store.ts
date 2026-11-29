@@ -20,7 +20,6 @@ import {
   filter,
   finalize,
   forkJoin,
-  map,
   mergeMap,
   pipe,
   switchMap,
@@ -33,7 +32,7 @@ type PlaylistSubmissionState =
   | {
       success: boolean | undefined;
       statusCode: number | undefined;
-      state: string;
+      state: "in-progress" | "created" | "failed" | "updated";
       id: number | undefined;
     };
 
@@ -219,6 +218,16 @@ export const LoggerStore = signalStore(
 
       updatePlaylist: rxMethod<Playlist>(
         pipe(
+          tap(() =>
+            patchState(store, {
+              playlistSubmission: {
+                success: undefined,
+                statusCode: undefined,
+                state: "in-progress" as const,
+                id: undefined,
+              },
+            }),
+          ),
           exhaustMap((update) => {
             // Optimistic update - rollback if the update fails.
             const before = store.playlists();
@@ -229,8 +238,26 @@ export const LoggerStore = signalStore(
             }));
 
             return playlistService.updatePlaylist(update).pipe(
+              tap((pl) =>
+                patchState(store, {
+                  playlistSubmission: {
+                    success: true,
+                    statusCode: 201,
+                    state: "updated" as const,
+                    id: pl.id,
+                  },
+                }),
+              ),
               catchError((err) => {
-                patchState(store, { playlists: before });
+                patchState(store, {
+                  playlists: before,
+                  playlistSubmission: {
+                    success: false,
+                    statusCode: err.status ?? 500,
+                    state: "failed" as const,
+                    id: undefined,
+                  },
+                });
                 return EMPTY;
               }),
             );
@@ -381,35 +408,35 @@ export const LoggerStore = signalStore(
               playlistSubmission: {
                 success: undefined,
                 statusCode: undefined,
-                state: "in-progress",
+                state: "in-progress" as const,
                 id: undefined,
               },
             }),
           ),
           exhaustMap((input) =>
             playlistService.createPlaylist(input).pipe(
-              tap((result) => {
-                patchState(store, (state) => ({
-                  playlistSubmission: {
-                    success: true,
-                    statusCode: 201,
-                    state: "created",
-                    id: result.id,
-                  },
-                  playlists: [...state.playlists, result],
-                }));
-                return EMPTY;
-              }),
-              catchError((err) => {
-                patchState(store, {
-                  playlistSubmission: {
-                    success: false,
-                    statusCode: err.status,
-                    state: "failed",
-                    id: undefined,
-                  },
-                });
-                return EMPTY;
+              tapResponse({
+                next: (result) => {
+                  patchState(store, (state) => ({
+                    playlistSubmission: {
+                      success: true,
+                      statusCode: 201,
+                      state: "created" as const,
+                      id: result.id,
+                    },
+                    playlists: [...state.playlists, result],
+                  }));
+                },
+                error: (err: { status?: number }) => {
+                  patchState(store, {
+                    playlistSubmission: {
+                      success: false,
+                      statusCode: err.status ?? 500,
+                      state: "failed" as const,
+                      id: undefined,
+                    },
+                  });
+                },
               }),
             ),
           ),
