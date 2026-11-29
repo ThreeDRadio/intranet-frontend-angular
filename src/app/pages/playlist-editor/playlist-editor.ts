@@ -250,14 +250,7 @@ export class PlaylistEditorPage implements OnInit {
     });
   }
 
-  onDateUpdated(event) {
-    const updatedDate = event.value;
-
-    if (updatedDate) {
-      this.loggerStore.updatePlaylist({
-        ...this.playlist(),
-        date: this.dateService.getApiFormat(updatedDate),
-      });
-    }
+  onDetailsChanged(event) {
+    console.log(event);
   }
 }

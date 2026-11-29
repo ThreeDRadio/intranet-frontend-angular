@@ -7,6 +7,7 @@ import {
   input,
   output,
   OnInit,
+  DestroyRef,
 } from "@angular/core";
 import { Show } from "../../models/show";
 import { Router } from "@angular/router";
@@ -28,7 +29,15 @@ import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
 import { ShowService } from "../../services/show.service";
 import { Playlist } from "../../models";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import {
+  auditTime,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  merge,
+  tap,
+} from "rxjs";
 
 export interface PlaylistDetails {
   show: Show;
@@ -61,6 +70,7 @@ export interface PlaylistDetails {
 export class PlaylistDetailsFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private showService = inject(ShowService);
+  private destroyRef = inject(DestroyRef);
 
   // I/O
   show = input<Show>();
@@ -106,28 +116,15 @@ export class PlaylistDetailsFormComponent implements OnInit {
   });
 
   constructor() {
-    effect(() => {
-      this.rawQuery.set("");
-
-      if (this.new()) {
-        this.form.controls.hostControl.valueChanges.subscribe((host) => {
-          this.syncFillInState(
-            this.form.controls.showControl.value,
-            host ?? "",
-          );
-        });
-      } else {
-        this.form.valueChanges.subscribe((form) => {
-          this.syncFillInState(
-            this.form.controls.showControl.value,
-            form.hostControl ?? "",
-          );
-        });
-      }
-    });
+    //effect(() => {});
   }
 
   ngOnInit(): void {
+    this.rawQuery.set("");
+    this.form.controls.hostControl.valueChanges.subscribe((host) => {
+      this.syncFillInState(this.form.controls.showControl.value, host ?? "");
+    });
+
     const inputShow = this.show();
     const inputPlaylist = this.playlist();
 
@@ -141,6 +138,26 @@ export class PlaylistDetailsFormComponent implements OnInit {
       this.form.controls.dateControl.setValue(moment(inputPlaylist?.date));
       this.form.controls.notesControl.setValue(inputPlaylist?.notes);
       this.syncFillInState(inputShow, inputHost);
+      // Respond to events
+      const immediate = merge(
+        this.form.controls.fillInControl.valueChanges,
+        this.form.controls.dateControl.valueChanges,
+      );
+
+      const debounced = merge(
+        this.form.controls.hostControl.valueChanges,
+        this.form.controls.notesControl.valueChanges,
+      ).pipe(debounceTime(300));
+
+      merge(immediate, debounced)
+        .pipe(
+          auditTime(0), // Lets FormGroup finish recalculating status after dynamic validator changes
+          filter(() => this.form.valid),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe(() => {
+          this.onExistingChange();
+        });
     } else {
       this.syncFillInState(null, "");
     }
@@ -167,6 +184,20 @@ export class PlaylistDetailsFormComponent implements OnInit {
   onSubmit() {
     if (this.form.invalid) return;
     this.submitted.emit({
+      show: this.form.controls.showControl.value,
+      host: this.form.controls.hostControl.value,
+      fillIn:
+        this.isFillInVisible() &&
+        this.form.controls.fillInControl.value === "yes"
+          ? true
+          : false,
+      date: moment(this.form.controls.dateControl.value).format("YYYY-MM-DD"),
+      notes: this.form.controls.notesControl.value ?? "",
+    });
+  }
+
+  onExistingChange() {
+    this.changed.emit({
       show: this.form.controls.showControl.value,
       host: this.form.controls.hostControl.value,
       fillIn:
