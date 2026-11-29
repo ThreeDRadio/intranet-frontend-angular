@@ -38,7 +38,9 @@ import { MAT_DATE_FORMATS } from "@angular/material/core";
 import { provideMomentDateAdapter } from "@angular/material-moment-adapter";
 import { LONG_DATE_FORMAT } from "../../constants";
 import { PlaylistDetailsFormComponent } from "../../components/playlist-details-form/playlist-details-form";
-import { Playlist } from "../../models/playlist";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { map, of, startWith, switchMap, timer } from "rxjs";
 
 @Component({
   selector: "app-playlist-editor",
@@ -61,6 +63,7 @@ import { Playlist } from "../../models/playlist";
     MatButtonModule,
     MatProgressBarModule,
     MatDatepickerModule,
+    MatProgressSpinnerModule,
   ],
   providers: [
     QuotaService,
@@ -80,6 +83,28 @@ export class PlaylistEditorPage implements OnInit {
   private _snackBar = inject(MatSnackBar);
 
   // Internal state
+  readonly isCollapsed = toSignal(
+    toObservable(this.loggerStore.playlistSubmission).pipe(
+      switchMap((submission) => {
+        if (!submission) return of(true);
+
+        switch (submission.state) {
+          case "in-progress":
+          case "failed":
+            return of(false);
+          case "updated":
+            return timer(2500).pipe(
+              map(() => true),
+              startWith(false),
+            );
+          default:
+            return of(true);
+        }
+      }),
+    ),
+    { initialValue: true },
+  );
+
   catalogueInputSelected = signal<boolean>(false);
 
   // Inputs
@@ -103,9 +128,6 @@ export class PlaylistEditorPage implements OnInit {
   );
 
   entries = computed(() => this.loggerStore.playlistEntries());
-
-  // Control
-  showDateControl = new FormControl(new Date());
 
   readonly formattedDate = computed(() =>
     this.dateService.getDisplayDate(this.playlist()?.date ?? ""),

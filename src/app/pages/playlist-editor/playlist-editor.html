@@ -24,7 +24,27 @@
       [playlist]="this.playlist()"
       (changed)="onDetailsChanged($event)"
     />
-    @if (loggerStore.playlistSubmission(); as submissionState) { TEST }
+    <div class="collapsible" [class.collapsed]="isCollapsed()">
+      <div class="content">
+        @if (loggerStore.playlistSubmission(); as submissionState) {
+        @switch(submissionState.state) { @case ('in-progress') {
+        <p class="inline-update-status">
+          <mat-spinner diameter="18" strokeWidth="2"></mat-spinner>
+          <span>Saving...</span>
+        </p>
+        } @case ('updated') {
+        <p class="inline-update-status">
+          <mat-icon>done</mat-icon>
+          <span>Saved</span>
+        </p>
+        } @case ('failed') {
+        <p class="inline-update-status">
+          <mat-icon>error_outline</mat-icon>
+          <span>Couldn't save. Please try again</span>
+        </p>
+        } } }
+      </div>
+    </div>
   </mat-expansion-panel>
 </mat-accordion>
 <div style="padding-top: 12px">
