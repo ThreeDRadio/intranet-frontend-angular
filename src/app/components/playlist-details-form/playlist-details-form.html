@@ -1,0 +1,92 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="vertical-form">
+  @if (this.new()) {
+  <mat-form-field>
+    <mat-label>Show</mat-label>
+    <input
+      #showInput
+      type="text"
+      placeholder="---"
+      matInput
+      formControlName="showControl"
+      [matAutocomplete]="showsAuto"
+      (input)="onShowInput($event)"
+    />
+    <mat-autocomplete
+      requireSelection
+      #showsAuto="matAutocomplete"
+      [displayWith]="getShowOptionDisplay"
+      (optionSelected)="onShowSelected($event)"
+    >
+      @for (show of filteredShows(); track show.id) {
+      <mat-option [value]="show"> {{show.name}} </mat-option>
+      }
+    </mat-autocomplete>
+    @if (form.get("showControl")?.hasError("required")) {
+    <mat-error>Please select a show.</mat-error>
+    }
+  </mat-form-field>
+  }
+  <mat-form-field>
+    <mat-label>Host</mat-label>
+    <input
+      #hostInput
+      type="text"
+      placeholder=""
+      matInput
+      formControlName="hostControl"
+    />
+    @if (form.get("hostControl")?.hasError("required")) {
+    <mat-error>Please set the host of this show.</mat-error>
+    }
+  </mat-form-field>
+  @if (isFillInVisible()) {
+  <mat-form-field>
+    <mat-label>Is this a fill-in?</mat-label>
+    <mat-select formControlName="fillInControl">
+      <mat-option value="yes">Yes</mat-option>
+      <mat-option value="no">No</mat-option>
+    </mat-select>
+    @if (form.controls.fillInControl.hasError('required')) {
+    <mat-error>Please specify if this is a fill-in.</mat-error>
+    }
+  </mat-form-field>
+  }
+  <mat-form-field>
+    <mat-label>Date</mat-label>
+    <input
+      #dateInput
+      matInput
+      [matDatepicker]="picker"
+      formControlName="dateControl"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+  <div class="warning-container">
+    <div class="warning-banner">
+      <mat-icon>warning</mat-icon>
+      <span>Show notes may end up on the website one day.</span>
+    </div>
+    <mat-form-field>
+      <mat-label>Show Notes</mat-label>
+      <textarea
+        #notesInput
+        matInput
+        formControlName="notesControl"
+        rows="5"
+        placeholder="Add your show notes here..."
+      ></textarea>
+    </mat-form-field>
+  </div>
+  @if (this.new()) {
+  <button
+    mat-button
+    mat-raised-button
+    matSuffix
+    type="submit"
+    [disabled]="this.form.invalid"
+  >
+    Let's go
+  </button>
+  }
+</form>

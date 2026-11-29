@@ -2,42 +2,6 @@
 <h4>Loading...</h4>
 } @else { @if (playlist(); as pl) {
 <h1>EDITING Logging Sheet - {{ show().name }}</h1>
-<div class="datestring-with-picker">
-  <mat-form-field>
-    <mat-label>Show date</mat-label>
-    <input
-      matInput
-      [matDatepicker]="datepicker"
-      [value]="pl.date"
-      [formControl]="showDateControl"
-      (dateChange)="onDateUpdated($event)"
-    />
-    <mat-datepicker-toggle
-      matIconSuffix
-      [for]="datepicker"
-    ></mat-datepicker-toggle>
-    <mat-datepicker #datepicker>
-      <mat-datepicker-actions>
-        <button
-          matFab
-          color="primary"
-          aria-label="Change date"
-          matDatepickerApply
-        >
-          <mat-icon>check</mat-icon>
-        </button>
-        <button
-          matFab
-          color="accent"
-          aria-label="Cancel date change"
-          matDatepickerCancel
-        >
-          <mat-icon>close</mat-icon>
-        </button>
-      </mat-datepicker-actions>
-    </mat-datepicker>
-  </mat-form-field>
-</div>
 <app-quota-display
   [quotas]="this.quotaService.getQuotas(this.quotaParams(), this.entries())"
   [counts]="this.quotaService.getCounts(this.entries())"
@@ -45,6 +9,44 @@
   [complete]="pl.complete"
 >
 </app-quota-display>
+<br />
+<mat-accordion togglePosition="before">
+  <mat-expansion-panel>
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <b><span>Show Details</span></b>
+      </mat-panel-title>
+      <mat-panel-description></mat-panel-description>
+    </mat-expansion-panel-header>
+    <app-playlist-details-form
+      [show]="this.show()"
+      [shows]="this.shows()"
+      [playlist]="this.playlist()"
+      (changed)="onDetailsChanged($event)"
+    />
+    <div class="collapsible" [class.collapsed]="isCollapsed()">
+      <div class="content">
+        @if (loggerStore.playlistSubmission(); as submissionState) {
+        @switch(submissionState.state) { @case ('in-progress') {
+        <p class="inline-update-status">
+          <mat-spinner diameter="18" strokeWidth="2"></mat-spinner>
+          <span>Saving...</span>
+        </p>
+        } @case ('updated') {
+        <p class="inline-update-status">
+          <mat-icon>done</mat-icon>
+          <span>Saved</span>
+        </p>
+        } @case ('failed') {
+        <p class="inline-update-status">
+          <mat-icon>error_outline</mat-icon>
+          <span>Couldn't save. Please try again</span>
+        </p>
+        } } }
+      </div>
+    </div>
+  </mat-expansion-panel>
+</mat-accordion>
 <div style="padding-top: 12px">
   <mat-accordion
     class="catalogue-accordion-sapphire-nightfall mat-elevation-z0"

@@ -78,4 +78,37 @@ export class ShowService {
       }),
     );
   }
+
+  filter(input: string, shows: Show[]) {
+    const query = (typeof input === "string" ? input : "").toLowerCase();
+    if (!query) return shows;
+
+    const startsWith: Show[] = [];
+    const includes: Show[] = [];
+
+    for (const show of shows) {
+      const name = show.name.toLowerCase();
+      if (name.startsWith(query)) {
+        startsWith.push(show);
+      } else if (name.includes(query)) {
+        includes.push(show);
+      }
+    }
+
+    return [...startsWith, ...includes];
+  }
+
+  isDefaultHost(input: string, show: Show | null | undefined) {
+    if (show === null || show === undefined) return false;
+    if (show.defaultHost === "") {
+      // No default host set - anyone can be the host in this case.
+      return true;
+    }
+
+    return input.toLowerCase() === show.defaultHost.toLowerCase();
+  }
+
+  isDifferentHost(input: string, show: Show | null | undefined) {
+    return !this.isDefaultHost(input, show);
+  }
 }

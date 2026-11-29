@@ -37,6 +37,10 @@ import { FormControl } from "@angular/forms";
 import { MAT_DATE_FORMATS } from "@angular/material/core";
 import { provideMomentDateAdapter } from "@angular/material-moment-adapter";
 import { LONG_DATE_FORMAT } from "../../constants";
+import { PlaylistDetailsFormComponent } from "../../components/playlist-details-form/playlist-details-form";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
+import { map, of, startWith, switchMap, timer } from "rxjs";
 
 @Component({
   selector: "app-playlist-editor",
@@ -46,6 +50,7 @@ import { LONG_DATE_FORMAT } from "../../constants";
     PlaylistEntryListComponent,
     PlaylistCatalogueFinder,
     PlaylistCatalogueRecent,
+    PlaylistDetailsFormComponent,
     // Material
     MatTableModule,
     MatIconModule,
@@ -58,6 +63,7 @@ import { LONG_DATE_FORMAT } from "../../constants";
     MatButtonModule,
     MatProgressBarModule,
     MatDatepickerModule,
+    MatProgressSpinnerModule,
   ],
   providers: [
     QuotaService,
@@ -77,6 +83,28 @@ export class PlaylistEditorPage implements OnInit {
   private _snackBar = inject(MatSnackBar);
 
   // Internal state
+  readonly isCollapsed = toSignal(
+    toObservable(this.loggerStore.playlistSubmission).pipe(
+      switchMap((submission) => {
+        if (!submission) return of(true);
+
+        switch (submission.state) {
+          case "in-progress":
+          case "failed":
+            return of(false);
+          case "updated":
+            return timer(2500).pipe(
+              map(() => true),
+              startWith(false),
+            );
+          default:
+            return of(true);
+        }
+      }),
+    ),
+    { initialValue: true },
+  );
+
   catalogueInputSelected = signal<boolean>(false);
 
   // Inputs
@@ -92,10 +120,14 @@ export class PlaylistEditorPage implements OnInit {
     () => this.loggerStore.showById()(this.playlist().show) ?? undefined,
   );
 
-  entries = computed(() => this.loggerStore.playlistEntries());
+  readonly shows = computed(() =>
+    this.loggerStore
+      .shows()
+      .filter((s) => s.active)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  );
 
-  // Control
-  showDateControl = new FormControl(new Date());
+  entries = computed(() => this.loggerStore.playlistEntries());
 
   readonly formattedDate = computed(() =>
     this.dateService.getDisplayDate(this.playlist()?.date ?? ""),
@@ -130,6 +162,9 @@ export class PlaylistEditorPage implements OnInit {
   }
 
   ngOnInit() {
+    // Clear playlist state
+    this.loggerStore.clearPlaylistSubmission();
+    this.loggerStore.fetchAllShows();
     this.loggerStore.fetchPlaylistAndEntries(this.id());
   }
 
@@ -240,14 +275,20 @@ export class PlaylistEditorPage implements OnInit {
     });
   }
 
-  onDateUpdated(event) {
-    const updatedDate = event.value;
-
-    if (updatedDate) {
-      this.loggerStore.updatePlaylist({
-        ...this.playlist(),
-        date: this.dateService.getApiFormat(updatedDate),
-      });
-    }
+  onDetailsChanged(event: {
+    host: string;
+    date: string;
+    fillIn: boolean;
+    notes: string;
+  }) {
+    const pl = this.playlist();
+    if (pl?.id === undefined) return;
+    this.loggerStore.updatePlaylist({
+      ...pl,
+      host: event.host,
+      date: event.date,
+      fillin: event.fillIn,
+      notes: event.notes,
+    });
   }
 }
