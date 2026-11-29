@@ -38,6 +38,7 @@ import { MAT_DATE_FORMATS } from "@angular/material/core";
 import { provideMomentDateAdapter } from "@angular/material-moment-adapter";
 import { LONG_DATE_FORMAT } from "../../constants";
 import { PlaylistDetailsFormComponent } from "../../components/playlist-details-form/playlist-details-form";
+import { Playlist } from "../../models/playlist";
 
 @Component({
   selector: "app-playlist-editor",
@@ -251,6 +252,12 @@ export class PlaylistEditorPage implements OnInit {
   }
 
   onDetailsChanged(event) {
-    console.log(event);
+    this.loggerStore.updatePlaylist({
+      ...this.playlist(),
+      host: event.host,
+      date: event.date,
+      fillin: event.fillIn,
+      notes: event.notes,
+    });
   }
 }
