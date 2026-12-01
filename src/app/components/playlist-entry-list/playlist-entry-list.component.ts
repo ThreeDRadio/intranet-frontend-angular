@@ -5,10 +5,16 @@ import { PlaylistEntryComponent } from "../playlist-entry/playlist-entry.compone
 import { PlaylistEntryEditorComponent } from "../playlist-entry-editor/playlist-entry-editor.component";
 import { CdkDropList } from "@angular/cdk/drag-drop";
 import { LoggerStore } from "../../store";
+import { PlaylistEntryListHeaderComponent } from "../playlist-entry-list-header/playlist-entry-list-header.component";
 
 @Component({
   selector: "app-playlist-entry-list",
-  imports: [PlaylistEntryComponent, PlaylistEntryEditorComponent, CdkDropList],
+  imports: [
+    PlaylistEntryComponent,
+    PlaylistEntryEditorComponent,
+    PlaylistEntryListHeaderComponent,
+    CdkDropList,
+  ],
   templateUrl: "./playlist-entry-list.component.html",
   styleUrl: "./playlist-entry-list.component.scss",
 })
