@@ -1,0 +1,42 @@
+@use "@angular/material" as mat;
+
+.editor-div-edit {
+  // @include mat.elevation(4);
+  width: 100%;
+  padding: 4px;
+  gap: 8px;
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000; /* Keeps the header above other scrolling elements */
+  width: 100%;
+  background-color: var(--mat-sys-surface, #ffffff);
+}
+
+.standalone-top {
+  padding: 8px 12px;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.standalone-top-duration {
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  display: flex;
+  flex: 0 0 52px;
+  width: 52px;
+  min-width: 0;
+}
+
+.checkbox-container-header {
+  flex: 0 0 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

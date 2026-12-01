@@ -166,22 +166,47 @@
   gap: 4px; /* Adds optional clean spacing between icon and text */
 }
 
-.fill-input {
-  flex-grow: 1;
-  width: 100%;
+/* Shared box-sizing prevents padding/borders from causing horizontal scrollbars */
+.fill-input,
+.med-input,
+.short-input {
   box-sizing: border-box;
+  min-width: 0; /* Allows inputs to shrink properly when zoomed far in */
+}
+
+.fill-input {
+  flex: 2 1 12rem; /* Grows twice as fast as .med-input */
 }
 
 .med-input {
-  flex: 1 1 10rem; /* Grow, shrink, and base size at ~160px using rem */
-  max-width: 300px;
-  width: 100%;
+  flex: 1 1 10rem; /* Grows to fill remaining space; max-width removed */
+  min-width: 0;
 }
 
 .short-input {
-  flex: 0 1 4rem; /* Don't grow aggressively, shrink down to ~64px base */
-  max-width: 80px;
-  width: 100%;
+  flex: 0.5 1 4rem; /* Grows slightly when zoomed out, or change 0.5 to 0 to keep it compact */
+}
+
+.duration-input {
+  flex: 0 0 52px; /* Locks duration to 52px in both header and data rows */
+  width: 52px;
+  min-width: 0;
+}
+
+/* Also apply class="actions-column" to the button wrapper div in your edit/create rows */
+.actions-column {
+  flex: 0 0 88px; /* Keeps create mode (1 button) and edit mode (2 buttons) aligned */
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.inputs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1; /* Stretches to fill the row at any zoom level */
+  min-width: 0; /* Prevents overflow when zoomed far in */
 }
 
 .catalogue-accordion .mat-expansion-panel {
@@ -248,11 +273,10 @@
   height: 30px;
   display: flex;
   align-items: center;
-  border: 1px solid
-    var(--mdc-outlined-text-field-outline-color, rgba(0, 0, 0, 0.38));
+  /* border: 1px solid */
+  /* var(--mdc-outlined-text-field-outline-color, rgba(0, 0, 0, 0.38)); */
   border-radius: 4px;
   padding: 0 4px;
-  /* margin-right: 2px; */
   transition:
     border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 200ms;
