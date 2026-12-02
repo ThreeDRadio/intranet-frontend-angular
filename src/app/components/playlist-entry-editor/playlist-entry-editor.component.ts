@@ -5,7 +5,6 @@ import {
   OnInit,
   signal,
   inject,
-  effect,
   computed,
 } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
@@ -25,6 +24,7 @@ import { MatButtonToggleModule } from "@angular/material/button-toggle";
 import { DurationService } from "../../services/duration.service";
 import { CdkDrag, CdkDragHandle } from "@angular/cdk/drag-drop";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { MatTooltipModule } from "@angular/material/tooltip";
 
 @Component({
   selector: "app-playlist-entry-editor",
@@ -39,6 +39,7 @@ import { toSignal } from "@angular/core/rxjs-interop";
     MatButtonModule,
     MatDividerModule,
     MatIconModule,
+    MatTooltipModule,
     CdkDrag,
     CdkDragHandle,
   ],

@@ -57,29 +57,37 @@
         style="text-align: center"
       />
     </div>
-    <div class="checkbox-container">
+    <div class="checkbox-container compact-checkboxes">
       <mat-checkbox
+        matTooltip="Local"
+        aria-label="Local Checkbox"
         [checked]="quotas().local"
         (change)="onQuotaChanged($event, 'local')"
       ></mat-checkbox>
     </div>
 
-    <div class="checkbox-container">
+    <div class="checkbox-container compact-checkboxes">
       <mat-checkbox
+        matTooltip="Australian"
+        aria-label="Australian Checkbox"
         [checked]="quotas().australian"
         (change)="onQuotaChanged($event, 'australian')"
       ></mat-checkbox>
     </div>
 
-    <div class="checkbox-container">
+    <div class="checkbox-container compact-checkboxes">
       <mat-checkbox
+        matTooltip="Female"
+        aria-label="Female Checkbox"
         [checked]="quotas().female"
         (change)="onQuotaChanged($event, 'female')"
       ></mat-checkbox>
     </div>
 
-    <div class="checkbox-container">
+    <div class="checkbox-container compact-checkboxes">
       <mat-checkbox
+        matTooltip="New Release"
+        aria-label="New Release Checkbox"
         [checked]="quotas().newRelease"
         (change)="onQuotaChanged($event, 'newRelease')"
       ></mat-checkbox>
