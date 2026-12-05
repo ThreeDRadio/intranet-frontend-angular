@@ -169,6 +169,16 @@ export const MessageBankStore = signalStore(
         ),
       ),
 
+      clearMessageUpload: rxMethod<void>(
+        pipe(
+          tap(() =>
+            patchState(store, {
+              upload: undefined,
+            }),
+          ),
+        ),
+      ),
+
       hasMessageType(mt: string): boolean {
         return store
           .types()

@@ -5,6 +5,7 @@ import {
   ElementRef,
   inject,
   OnInit,
+  untracked,
   ViewChild,
 } from "@angular/core";
 import {
@@ -39,6 +40,7 @@ import { DateService } from "../../services/date.service";
 import { catchError, map, Observable, of, switchMap, timer } from "rxjs";
 import { MessageBankService } from "../../services/message-bank.service";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { Router } from "@angular/router";
 
 export function messageCodeAvailableValidator(): AsyncValidatorFn {
   const mbService = inject(MessageBankService);
@@ -95,6 +97,7 @@ export class NewMessagePage implements OnInit {
   private userService = inject(UserService);
   dateService = inject(DateService);
   mbStore = inject(MessageBankStore);
+  router = inject(Router);
 
   // Forms
   newMessageForm = new FormGroup({
@@ -121,7 +124,9 @@ export class NewMessagePage implements OnInit {
     effect(() => {
       const user = this.userService.getLoggedInUser();
       if (user?.username) {
-        this.newMessageForm.controls.producerControl.setValue(user.username);
+        untracked(() => {
+          this.newMessageForm.controls.producerControl.setValue(user.username);
+        });
       }
     });
 
@@ -130,11 +135,13 @@ export class NewMessagePage implements OnInit {
         this.mbStore.upload() !== undefined &&
         this.mbStore.upload()?.state === "uploaded"
       ) {
-        const producer =
-          this.newMessageForm.controls.producerControl.getRawValue();
-        this.newMessageForm.reset();
-        this.newMessageForm.controls.audioControl.setValue(null);
-        this.newMessageForm.controls.producerControl.setValue(producer);
+        // Kick off a clear of the playlist submission and go to the newly created playlist.
+        this.mbStore.clearMessageUpload();
+        this.router.navigate(["/messages"], {
+          queryParams: {
+            mt: this.newMessageForm.controls.messageTypeControl.value?.type,
+          },
+        });
       }
     });
   }
