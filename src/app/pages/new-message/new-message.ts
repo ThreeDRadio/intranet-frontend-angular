@@ -93,7 +93,6 @@ export function messageCodeAvailableValidator(): AsyncValidatorFn {
 })
 export class NewMessagePage implements OnInit {
   private userService = inject(UserService);
-  private mbService = inject(MessageBankService);
   dateService = inject(DateService);
   mbStore = inject(MessageBankStore);
 
