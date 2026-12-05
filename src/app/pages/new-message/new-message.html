@@ -28,12 +28,10 @@
     @if (newMessageForm.controls.codeControl.pending) {
     <mat-spinner matSuffix diameter="20"></mat-spinner>
     }
-
     <!-- Message shown while the backend check is running -->
     @if (newMessageForm.controls.codeControl.pending) {
     <mat-hint>Checking availability...</mat-hint>
     }
-
     <!-- Show user the problem if they exist -->
     @if (newMessageForm.controls.codeControl.hasError('required')) {
     <mat-error>Message code is <strong>required</strong></mat-error>

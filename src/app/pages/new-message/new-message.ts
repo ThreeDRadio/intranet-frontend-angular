@@ -40,17 +40,23 @@ import { catchError, map, Observable, of, switchMap, timer } from "rxjs";
 import { MessageBankService } from "../../services/message-bank.service";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
-export function messageCodeAvailableValidator(
-  mbService: MessageBankService,
-): AsyncValidatorFn {
+export function messageCodeAvailableValidator(): AsyncValidatorFn {
+  const mbService = inject(MessageBankService);
+  const mbStore = inject(MessageBankStore);
+
   return (control: AbstractControl): Observable<ValidationErrors | null> => {
     if (!control.value) {
       return of(null);
     }
 
-    // Debounce 400ms before calling the backend
+    const code = control.value?.trim().toLocaleUpperCase();
+    // Before going to the backend, check stuff.
+    if (!code) return of(null);
+    if (mbStore.messages().some((m) => m.code === code))
+      return of({ codeTaken: true });
+
     return timer(400).pipe(
-      switchMap(() => mbService.messageCodeTaken(control.value)),
+      switchMap(() => mbService.messageCodeTaken(code)),
       map((isTaken) => (isTaken ? { codeTaken: isTaken } : null)),
       catchError(() => of(null)),
     );
@@ -98,7 +104,7 @@ export class NewMessagePage implements OnInit {
     ]),
     codeControl: new FormControl("", {
       validators: [Validators.required, Validators.minLength(4)],
-      asyncValidators: [messageCodeAvailableValidator(this.mbService)],
+      asyncValidators: [messageCodeAvailableValidator()],
       updateOn: "change", // Use 'blur' if you only want to check when the user leaves the field
     }),
     titleControl: new FormControl("", [Validators.required]),
@@ -145,7 +151,7 @@ export class NewMessagePage implements OnInit {
     const producer = this.newMessageForm.controls.producerControl.getRawValue();
     this.mbStore.uploadNewMessage({
       mt: this.newMessageForm.controls.messageTypeControl.value,
-      code: this.newMessageForm.controls.codeControl.value,
+      code: this.newMessageForm.controls.codeControl.value?.toLocaleUpperCase(),
       title: this.newMessageForm.controls.titleControl.value,
       nq: this.newMessageForm.controls.endCueControl.value,
       fldproducer: producer,
