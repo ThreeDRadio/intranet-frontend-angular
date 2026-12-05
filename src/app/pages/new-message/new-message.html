@@ -24,6 +24,24 @@
       matInput
       formControlName="codeControl"
     />
+    <!-- Optional: Spinner inside the right side of the input -->
+    @if (newMessageForm.controls.codeControl.pending) {
+    <mat-spinner matSuffix diameter="20"></mat-spinner>
+    }
+
+    <!-- Message shown while the backend check is running -->
+    @if (newMessageForm.controls.codeControl.pending) {
+    <mat-hint>Checking availability...</mat-hint>
+    }
+
+    <!-- Show user the problem if they exist -->
+    @if (newMessageForm.controls.codeControl.hasError('required')) {
+    <mat-error>Message code is <strong>required</strong></mat-error>
+    } @else if (newMessageForm.controls.codeControl.hasError('codeTaken')) {
+    <mat-error>That message code is already taken</mat-error>
+    } @else if (newMessageForm.controls.codeControl.valid) {
+    <mat-hint>Message code is available</mat-hint>
+    }
   </mat-form-field>
   <mat-form-field>
     <mat-label>Title</mat-label>
@@ -120,7 +138,7 @@
     mat-raised-button
     matSuffix
     type="submit"
-    [disabled]="newMessageForm.invalid || this.mbStore.upload()?.state === 'in-progress'"
+    [disabled]="newMessageForm.invalid || newMessageForm.pending|| this.mbStore.upload()?.state === 'in-progress'"
   >
     @if (this.mbStore.upload()?.state === "in-progress") { Adding... } @else {
     Add Message }

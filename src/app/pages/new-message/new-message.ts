@@ -8,9 +8,12 @@ import {
   ViewChild,
 } from "@angular/core";
 import {
+  AbstractControl,
+  AsyncValidatorFn,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from "@angular/forms";
 import { provideMomentDateAdapter } from "@angular/material-moment-adapter";
@@ -33,6 +36,26 @@ import { UserService } from "../../services/user.service";
 import { MessageBankStore } from "../../store/message-bank.store";
 import { MessageType } from "../../models/message";
 import { DateService } from "../../services/date.service";
+import { catchError, map, Observable, of, switchMap, timer } from "rxjs";
+import { MessageBankService } from "../../services/message-bank.service";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+
+export function messageCodeAvailableValidator(
+  mbService: MessageBankService,
+): AsyncValidatorFn {
+  return (control: AbstractControl): Observable<ValidationErrors | null> => {
+    if (!control.value) {
+      return of(null);
+    }
+
+    // Debounce 400ms before calling the backend
+    return timer(400).pipe(
+      switchMap(() => mbService.messageCodeTaken(control.value)),
+      map((isTaken) => (isTaken ? { codeTaken: isTaken } : null)),
+      catchError(() => of(null)),
+    );
+  };
+}
 
 @Component({
   selector: "app-new-message",
@@ -51,6 +74,7 @@ import { DateService } from "../../services/date.service";
     ReactiveFormsModule,
     MatCheckboxModule,
     MatButtonToggleModule,
+    MatProgressSpinnerModule,
   ],
   providers: [
     UserService,
@@ -63,6 +87,7 @@ import { DateService } from "../../services/date.service";
 })
 export class NewMessagePage implements OnInit {
   private userService = inject(UserService);
+  private mbService = inject(MessageBankService);
   dateService = inject(DateService);
   mbStore = inject(MessageBankStore);
 
@@ -71,7 +96,11 @@ export class NewMessagePage implements OnInit {
     messageTypeControl: new FormControl<MessageType | null>(null, [
       Validators.required,
     ]),
-    codeControl: new FormControl("", [Validators.required]),
+    codeControl: new FormControl("", {
+      validators: [Validators.required, Validators.minLength(4)],
+      asyncValidators: [messageCodeAvailableValidator(this.mbService)],
+      updateOn: "change", // Use 'blur' if you only want to check when the user leaves the field
+    }),
     titleControl: new FormControl("", [Validators.required]),
     endCueControl: new FormControl("", [Validators.required]),
     expiryDateControl: new FormControl("", [Validators.required]),
