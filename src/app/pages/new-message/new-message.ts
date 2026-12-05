@@ -37,10 +37,19 @@ import { UserService } from "../../services/user.service";
 import { MessageBankStore } from "../../store/message-bank.store";
 import { MessageType } from "../../models/message";
 import { DateService } from "../../services/date.service";
-import { catchError, map, Observable, of, switchMap, timer } from "rxjs";
+import {
+  catchError,
+  filter,
+  map,
+  Observable,
+  of,
+  switchMap,
+  timer,
+} from "rxjs";
 import { MessageBankService } from "../../services/message-bank.service";
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { Router } from "@angular/router";
+import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
 
 export function messageCodeAvailableValidator(): AsyncValidatorFn {
   const mbService = inject(MessageBankService);
@@ -130,20 +139,19 @@ export class NewMessagePage implements OnInit {
       }
     });
 
-    effect(() => {
-      if (
-        this.mbStore.upload() !== undefined &&
-        this.mbStore.upload()?.state === "uploaded"
-      ) {
-        // Kick off a clear of the playlist submission and go to the newly created playlist.
+    toObservable(this.mbStore.upload)
+      .pipe(
+        filter((upload) => upload?.state === "uploaded"),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        const messageType =
+          this.newMessageForm.controls.messageTypeControl.value?.type;
         this.mbStore.clearMessageUpload();
         this.router.navigate(["/messages"], {
-          queryParams: {
-            mt: this.newMessageForm.controls.messageTypeControl.value?.type,
-          },
+          queryParams: { mt: messageType },
         });
-      }
-    });
+      });
   }
 
   ngOnInit(): void {
