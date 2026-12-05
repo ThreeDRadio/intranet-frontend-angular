@@ -58,9 +58,6 @@ export class ShowPlaylistsPage implements OnInit {
     if (fromData?.isLoading) return;
     if (fromData?.statistics === undefined) return;
 
-    const user = this._userService.getLoggedInUser();
-    const targets = user?.groups?.includes(Groups.ProgrammingCommittee);
-
     // Build up the lists of data
     var labels = fromData.statistics.map((s) => s.name) ?? [];
     var datasets: any = [
@@ -70,10 +67,7 @@ export class ShowPlaylistsPage implements OnInit {
         backgroundColor: "#3f51b5", // Angular Material Primary Indigo
         order: 1,
       },
-    ];
-
-    if (targets) {
-      datasets.push({
+      {
         label: "Targets",
         data: fromData.statistics.map((s) => s.target) ?? [],
         backgroundColor: "rgba(92, 184, 92, 0.5)",
@@ -83,8 +77,8 @@ export class ShowPlaylistsPage implements OnInit {
         grouped: false, // Overlaps at the same X position
         order: 2, // Higher order draws first (behind)
         barPercentage: 0.8, // Optional: slightly wider so the border frames the front bar
-      });
-    }
+      },
+    ];
 
     return {
       labels,
