@@ -1,5 +1,5 @@
 import { inject, Injectable } from "@angular/core";
-import { map, Observable } from "rxjs";
+import { catchError, map, Observable, of, throwError } from "rxjs";
 import { MessageBankApi } from "./message-bank.api";
 import { Message, MessageType } from "../models/message";
 import { NewMessage } from "../store/message-bank.store";
@@ -84,5 +84,24 @@ export class MessageBankService {
 
   uploadMessage(code: string, file: File) {
     return this.mbApi.upload(code, file);
+  }
+
+  messageCodeTaken(code: string): Observable<boolean> {
+    const observable = this.mbApi.get(code);
+
+    return observable.pipe(
+      map((response: any) => {
+        return true;
+      }),
+      catchError((err) => {
+        // 404 Not Found -> the code doesn't exist, so it is NOT taken (available)
+        if (err.status === 404) {
+          return of(false);
+        }
+
+        // For 500/network errors, rethrow so the async validator can catch it
+        return throwError(() => err);
+      }),
+    );
   }
 }

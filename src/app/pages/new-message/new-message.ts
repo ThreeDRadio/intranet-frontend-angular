@@ -5,12 +5,16 @@ import {
   ElementRef,
   inject,
   OnInit,
+  untracked,
   ViewChild,
 } from "@angular/core";
 import {
+  AbstractControl,
+  AsyncValidatorFn,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
+  ValidationErrors,
   Validators,
 } from "@angular/forms";
 import { provideMomentDateAdapter } from "@angular/material-moment-adapter";
@@ -33,6 +37,42 @@ import { UserService } from "../../services/user.service";
 import { MessageBankStore } from "../../store/message-bank.store";
 import { MessageType } from "../../models/message";
 import { DateService } from "../../services/date.service";
+import {
+  catchError,
+  filter,
+  map,
+  Observable,
+  of,
+  switchMap,
+  timer,
+} from "rxjs";
+import { MessageBankService } from "../../services/message-bank.service";
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
+import { Router } from "@angular/router";
+import { takeUntilDestroyed, toObservable } from "@angular/core/rxjs-interop";
+
+export function messageCodeAvailableValidator(): AsyncValidatorFn {
+  const mbService = inject(MessageBankService);
+  const mbStore = inject(MessageBankStore);
+
+  return (control: AbstractControl): Observable<ValidationErrors | null> => {
+    if (!control.value) {
+      return of(null);
+    }
+
+    const code = control.value?.trim().toLocaleUpperCase();
+    // Before going to the backend, check stuff.
+    if (!code) return of(null);
+    if (mbStore.messages().some((m) => m.code === code))
+      return of({ codeTaken: true });
+
+    return timer(400).pipe(
+      switchMap(() => mbService.messageCodeTaken(code)),
+      map((isTaken) => (isTaken ? { codeTaken: isTaken } : null)),
+      catchError(() => of(null)),
+    );
+  };
+}
 
 @Component({
   selector: "app-new-message",
@@ -51,6 +91,7 @@ import { DateService } from "../../services/date.service";
     ReactiveFormsModule,
     MatCheckboxModule,
     MatButtonToggleModule,
+    MatProgressSpinnerModule,
   ],
   providers: [
     UserService,
@@ -65,13 +106,18 @@ export class NewMessagePage implements OnInit {
   private userService = inject(UserService);
   dateService = inject(DateService);
   mbStore = inject(MessageBankStore);
+  router = inject(Router);
 
   // Forms
   newMessageForm = new FormGroup({
     messageTypeControl: new FormControl<MessageType | null>(null, [
       Validators.required,
     ]),
-    codeControl: new FormControl("", [Validators.required]),
+    codeControl: new FormControl("", {
+      validators: [Validators.required, Validators.minLength(4)],
+      asyncValidators: [messageCodeAvailableValidator()],
+      updateOn: "change", // Use 'blur' if you only want to check when the user leaves the field
+    }),
     titleControl: new FormControl("", [Validators.required]),
     endCueControl: new FormControl("", [Validators.required]),
     expiryDateControl: new FormControl("", [Validators.required]),
@@ -87,22 +133,25 @@ export class NewMessagePage implements OnInit {
     effect(() => {
       const user = this.userService.getLoggedInUser();
       if (user?.username) {
-        this.newMessageForm.controls.producerControl.setValue(user.username);
+        untracked(() => {
+          this.newMessageForm.controls.producerControl.setValue(user.username);
+        });
       }
     });
 
-    effect(() => {
-      if (
-        this.mbStore.upload() !== undefined &&
-        this.mbStore.upload()?.state === "uploaded"
-      ) {
-        const producer =
-          this.newMessageForm.controls.producerControl.getRawValue();
-        this.newMessageForm.reset();
-        this.newMessageForm.controls.audioControl.setValue(null);
-        this.newMessageForm.controls.producerControl.setValue(producer);
-      }
-    });
+    toObservable(this.mbStore.upload)
+      .pipe(
+        filter((upload) => upload?.state === "uploaded"),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        const messageType =
+          this.newMessageForm.controls.messageTypeControl.value?.type;
+        this.mbStore.clearMessageUpload();
+        this.router.navigate(["/messages"], {
+          queryParams: { mt: messageType },
+        });
+      });
   }
 
   ngOnInit(): void {
@@ -116,7 +165,7 @@ export class NewMessagePage implements OnInit {
     const producer = this.newMessageForm.controls.producerControl.getRawValue();
     this.mbStore.uploadNewMessage({
       mt: this.newMessageForm.controls.messageTypeControl.value,
-      code: this.newMessageForm.controls.codeControl.value,
+      code: this.newMessageForm.controls.codeControl.value?.toLocaleUpperCase(),
       title: this.newMessageForm.controls.titleControl.value,
       nq: this.newMessageForm.controls.endCueControl.value,
       fldproducer: producer,
