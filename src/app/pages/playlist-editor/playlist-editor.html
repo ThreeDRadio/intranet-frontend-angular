@@ -84,18 +84,20 @@
     (saved)="onNewEntrySaved($event)"
     action="create"
   />
+  <br />
   <button
-    [class]="pl.complete ? 'card-button-blue-submitted' : 'card-button-blue'"
-    color="primary"
+    mat-fab
+    extended
     [disabled]="pl.complete"
     (click)="onSubmitted($event)"
+    style="width: 100%"
   >
-    <mat-icon class="big-icon">send</mat-icon>
     @if (pl.complete) {
     <b><span>Submitted</span></b>
     } @else {
     <b><span>Submit Logging Sheet</span></b>
     }
+    <mat-icon iconPositionEnd>send</mat-icon>
   </button>
 </div>
 } }
