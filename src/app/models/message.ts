@@ -8,6 +8,7 @@ export interface Message extends ApiModel {
   fldproducer: string;
   duration: number | null | undefined;
   type: string;
+  available: boolean;
 }
 
 export interface MessageType {

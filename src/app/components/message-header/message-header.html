@@ -18,7 +18,13 @@
     <mat-divider></mat-divider>
   </mat-card-content>
   <mat-card-actions>
-    <button matFab extended color="primary" (click)="play(msg)">
+    <button
+      matFab
+      extended
+      color="primary"
+      [disabled]="!msg.available"
+      (click)="play(msg)"
+    >
       <mat-icon>play_circle_outline</mat-icon>
       Listen
     </button>

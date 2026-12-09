@@ -3,28 +3,28 @@ import { TrackApi } from "app/services/track-api";
 import { PlayerActions } from "../actions/player.actions";
 import { Actions, ofType, createEffect } from "@ngrx/effects";
 import { map, switchMap, tap } from "rxjs/operators";
-import { Howl, Howler } from "howler";
+import { Howl } from "howler";
 import { Store } from "@ngrx/store";
-import { interval, Subscription } from "rxjs";
+import { firstValueFrom, interval, Subscription } from "rxjs";
 import { MessageBankApi } from "../../services/message-bank.api";
 
 @Injectable()
 export class PlayerEffects {
   private actions$ = inject(Actions<PlayerActions.Actions>);
-  private trackApi = inject(TrackApi);
+  private trackApi: TrackApi = inject(TrackApi);
   private mbApi = inject(MessageBankApi);
   private store: Store<any> = inject(Store<any>);
-  private currentTrack: Howl;
+  private currentAudio: Howl;
   private updates: Subscription;
 
   playTrack$ = createEffect(() =>
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestPlay),
       switchMap(async (action: PlayerActions.RequestPlay) => {
-        const url = await this.trackApi
-          .getDownloadUrl(action.payload.track.id, "lo")
-          .toPromise();
-        await this.playTrack(url.url);
+        const dl: { url: string } = await firstValueFrom(
+          this.trackApi.getDownloadUrl(action.payload.track.id, "lo"),
+        );
+        await this.playAudio(dl.url);
         return action;
       }),
       map(
@@ -38,10 +38,10 @@ export class PlayerEffects {
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestPlayMessage),
       switchMap(async (action: PlayerActions.RequestPlayMessage) => {
-        const url = await this.mbApi
-          .getDownloadUrl(action.payload.msg.code)
-          .toPromise();
-        await this.playTrack(url.url);
+        const msgDl = await firstValueFrom(
+          this.mbApi.getDownloadUrl(action.payload.msg.code),
+        );
+        await this.playAudio(msgDl.url);
         return action;
       }),
       map(
@@ -55,7 +55,7 @@ export class PlayerEffects {
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestPause),
       tap(() => {
-        this.currentTrack.pause();
+        this.currentAudio.pause();
       }),
       map(() => new PlayerActions.Paused()),
     ),
@@ -65,7 +65,7 @@ export class PlayerEffects {
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestSeek),
       tap((action: PlayerActions.RequestSeek) => {
-        this.currentTrack.seek(action.payload);
+        this.currentAudio.seek(action.payload);
       }),
       map(() => new PlayerActions.SeekSuccess()),
     ),
@@ -75,21 +75,21 @@ export class PlayerEffects {
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestResume),
       tap(() => {
-        this.currentTrack.play();
+        this.currentAudio.play();
       }),
       map(() => new PlayerActions.Playing()),
     ),
   );
 
-  private playTrack(url: string) {
+  private playAudio(url: string) {
     return new Promise<void>((resolve, reject) => {
-      if (this.currentTrack) {
-        this.currentTrack.stop();
+      if (this.currentAudio) {
+        this.currentAudio.stop();
       }
       if (this.updates) {
         this.updates.unsubscribe();
       }
-      this.currentTrack = new Howl({
+      this.currentAudio = new Howl({
         format: "mp3",
         src: [url],
         autoplay: true,
@@ -105,7 +105,7 @@ export class PlayerEffects {
       });
       this.updates = interval(1000).subscribe(() => {
         this.store.dispatch(
-          new PlayerActions.UpdatePosition(this.currentTrack.seek() as number),
+          new PlayerActions.UpdatePosition(this.currentAudio.seek() as number),
         );
       });
     });
