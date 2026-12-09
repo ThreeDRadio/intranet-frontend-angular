@@ -1,4 +1,4 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { TrackApi } from "app/services/track-api";
 import { PlayerActions } from "../actions/player.actions";
 import { Actions, ofType, createEffect } from "@ngrx/effects";
@@ -6,9 +6,14 @@ import { map, switchMap, tap } from "rxjs/operators";
 import { Howl, Howler } from "howler";
 import { Store } from "@ngrx/store";
 import { interval, Subscription } from "rxjs";
+import { MessageBankApi } from "../../services/message-bank.api";
 
 @Injectable()
 export class PlayerEffects {
+  private actions$ = inject(Actions<PlayerActions.Actions>);
+  private trackApi = inject(TrackApi);
+  private mbApi = inject(MessageBankApi);
+  private store: Store<any> = inject(Store<any>);
   private currentTrack: Howl;
   private updates: Subscription;
 
@@ -16,7 +21,7 @@ export class PlayerEffects {
     this.actions$.pipe(
       ofType(PlayerActions.Types.RequestPlay),
       switchMap(async (action: PlayerActions.RequestPlay) => {
-        const url = await this.api
+        const url = await this.trackApi
           .getDownloadUrl(action.payload.track.id, "lo")
           .toPromise();
         await this.playTrack(url.url);
@@ -25,6 +30,23 @@ export class PlayerEffects {
       map(
         (action: PlayerActions.RequestPlay) =>
           new PlayerActions.Playing(action.payload),
+      ),
+    ),
+  );
+
+  playMessage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PlayerActions.Types.RequestPlayMessage),
+      switchMap(async (action: PlayerActions.RequestPlayMessage) => {
+        const url = await this.mbApi
+          .getDownloadUrl(action.payload.msg.code)
+          .toPromise();
+        await this.playTrack(url.url);
+        return action;
+      }),
+      map(
+        (action: PlayerActions.RequestPlayMessage) =>
+          new PlayerActions.PlayingMessage(action.payload),
       ),
     ),
   );
@@ -94,9 +116,4 @@ export class PlayerEffects {
     this.updates.unsubscribe();
     this.updates = null;
   }
-  constructor(
-    private actions$: Actions<PlayerActions.Actions>,
-    private api: TrackApi,
-    private store: Store<any>,
-  ) {}
 }
