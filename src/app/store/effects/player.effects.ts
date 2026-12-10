@@ -1,5 +1,4 @@
 import { inject, Injectable } from "@angular/core";
-import { TrackApi } from "app/services/track-api";
 import { PlayerActions } from "../actions/player.actions";
 import { Actions, ofType, createEffect } from "@ngrx/effects";
 import { map, switchMap, tap } from "rxjs/operators";
@@ -7,6 +6,7 @@ import { Howl } from "howler";
 import { Store } from "@ngrx/store";
 import { firstValueFrom, interval, Subscription } from "rxjs";
 import { MessageBankApi } from "../../services/message-bank.api";
+import { TrackApi } from "../../services/track-api";
 
 @Injectable()
 export class PlayerEffects {

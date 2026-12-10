@@ -79,7 +79,8 @@ export function reducer(
       return {
         ...state,
         status: PlayerStatus.IDLE,
-        track: null,
+        currentTrack: null,
+        currentMsg: null,
       };
 
     case PlayerActions.Types.UpdatePosition:
