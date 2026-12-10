@@ -19,7 +19,7 @@
     </div>
     @if (msg$ | async; as msg) {
       <div class="track-info">
-        <div class="artist">{{ msg.code }}</div>
+        <div class="artist">Message</div>
         <div class="track">{{ msg.title }}</div>
       </div>
       <mat-slider [disabled]="!visible" [min]="0" [max]="msg.duration" #ngSlider

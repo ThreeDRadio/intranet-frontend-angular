@@ -45,28 +45,36 @@ export function reducer(
       return { ...state, status: PlayerStatus.LOADING };
 
     case PlayerActions.Types.Playing:
-      const currentTrack = (action as any).payload
+      const track = (action as any).payload
         ? (action as any).payload.track
         : state.currentTrack;
+      const existingMsg = (action as any).payload ? null : state.currentMsg;
+
       return {
         ...state,
         status: PlayerStatus.PLAYING,
-        currentTrack,
+        currentTrack: track,
+        currentMsg: existingMsg,
       };
+
     case PlayerActions.Types.PlayingMessage:
-      const currentMsg = (action as any).payload
+      const msg = (action as any).payload
         ? (action as any).payload.msg
         : state.currentMsg;
+
       return {
         ...state,
         status: PlayerStatus.PLAYING,
-        currentTrack,
+        currentTrack: null,
+        currentMsg: msg,
       };
+
     case PlayerActions.Types.Paused:
       return {
         ...state,
         status: PlayerStatus.PAUSED,
       };
+
     case PlayerActions.Types.Completed:
       return {
         ...state,

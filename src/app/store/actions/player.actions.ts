@@ -10,7 +10,7 @@ export namespace PlayerActions {
     RequestSeek: "[Player][Request] seek",
 
     Playing: "[Player][Response] play",
-    PlayingMessage: "[Player][Response] play",
+    PlayingMessage: "[Player][Response] play message",
     Paused: "[Player][Response] paused",
     Completed: "[Player][Response] complated",
     SeekSuccess: "[Player][Response] seek",
