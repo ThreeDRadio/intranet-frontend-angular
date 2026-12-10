@@ -52,4 +52,10 @@ export class MessageBankApi extends ModelApi<Message> {
   upload(code: string, file: File) {
     return this.http.upload(`${this.modelName}/${code}/audio`, file);
   }
+
+  getDownloadUrl(code: string): Observable<{ url: string }> {
+    return this.http.get(
+      `${this.modelName}/${code}/download`,
+    ) as Observable<any>;
+  }
 }

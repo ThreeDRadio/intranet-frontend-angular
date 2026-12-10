@@ -17,14 +17,46 @@
         </button>
       }
     </div>
-    <div class="track-info">
-      <div class="artist">{{ (track$ | async)?.trackartist }}</div>
-      <div class="track">{{ (track$ | async)?.tracktitle }}</div>
-    </div>
-    <mat-slider
-      [disabled]="!visible"
-      [min]="0"
-      [max]="(track$ | async)?.tracklength"
-    #ngSlider><input matSliderThumb [value]="position$ | async" (input)="seek({source: ngSliderThumb, parent: ngSlider, value: ngSliderThumb.value})" #ngSliderThumb="matSliderThumb" /></mat-slider>
+    @if (msg$ | async; as msg) {
+      <div class="track-info">
+        <div class="artist">Message</div>
+        <div class="track">{{ msg.title }}</div>
+      </div>
+      <mat-slider [disabled]="!visible" [min]="0" [max]="msg.duration" #ngSlider
+        ><input
+          matSliderThumb
+          [value]="position$ | async"
+          (input)="
+            seek({
+              source: ngSliderThumb,
+              parent: ngSlider,
+              value: ngSliderThumb.value,
+            })
+          "
+          #ngSliderThumb="matSliderThumb"
+      /></mat-slider>
+    } @else if (track$ | async; as track) {
+      <div class="track-info">
+        <div class="artist">{{ track.trackartist }}</div>
+        <div class="track">{{ track.tracktitle }}</div>
+      </div>
+      <mat-slider
+        [disabled]="!visible"
+        [min]="0"
+        [max]="track.tracklength"
+        #ngSlider
+        ><input
+          matSliderThumb
+          [value]="position$ | async"
+          (input)="
+            seek({
+              source: ngSliderThumb,
+              parent: ngSlider,
+              value: ngSliderThumb.value,
+            })
+          "
+          #ngSliderThumb="matSliderThumb"
+      /></mat-slider>
+    }
   </div>
 }

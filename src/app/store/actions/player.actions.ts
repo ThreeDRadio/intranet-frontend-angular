@@ -1,17 +1,20 @@
-import { Track } from 'app/models';
+import { Track } from "app/models";
+import { Message } from "../../models/message";
 
 export namespace PlayerActions {
   export const Types = {
-    RequestPlay: '[Player][Request] play',
-    RequestPause: '[Player][Request] pause',
-    RequestResume: '[Player][Request] continue',
-    RequestSeek: '[Player][Request] seek',
+    RequestPlay: "[Player][Request] play",
+    RequestPlayMessage: "[Player][Request] play message",
+    RequestPause: "[Player][Request] pause",
+    RequestResume: "[Player][Request] continue",
+    RequestSeek: "[Player][Request] seek",
 
-    Playing: '[Player][Response] play',
-    Paused: '[Player][Response] paused',
-    Completed: '[Player][Response] complated',
-    SeekSuccess: '[Player][Response] seek',
-    UpdatePosition: '[Player][Update] position'
+    Playing: "[Player][Response] play",
+    PlayingMessage: "[Player][Response] play message",
+    Paused: "[Player][Response] paused",
+    Completed: "[Player][Response] complated",
+    SeekSuccess: "[Player][Response] seek",
+    UpdatePosition: "[Player][Update] position",
   };
 
   export class RequestPlay {
@@ -19,7 +22,15 @@ export namespace PlayerActions {
     constructor(
       public payload: {
         track: Track;
-      }
+      },
+    ) {}
+  }
+  export class RequestPlayMessage {
+    readonly type = Types.RequestPlayMessage;
+    constructor(
+      public payload: {
+        msg: Message;
+      },
     ) {}
   }
   export class RequestPause {
@@ -38,7 +49,15 @@ export namespace PlayerActions {
     constructor(
       public payload?: {
         track: Track;
-      }
+      },
+    ) {}
+  }
+  export class PlayingMessage {
+    readonly type = Types.PlayingMessage;
+    constructor(
+      public payload?: {
+        msg: Message;
+      },
     ) {}
   }
   export class Paused {
@@ -58,9 +77,11 @@ export namespace PlayerActions {
   export type Actions =
     | RequestPause
     | RequestPlay
+    | RequestPlayMessage
     | RequestResume
     | RequestSeek
     | Playing
+    | PlayingMessage
     | Paused
     | Completed
     | SeekSuccess
