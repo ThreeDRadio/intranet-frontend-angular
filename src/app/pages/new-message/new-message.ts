@@ -169,7 +169,9 @@ export class NewMessagePage implements OnInit {
       title: this.newMessageForm.controls.titleControl.value,
       nq: this.newMessageForm.controls.endCueControl.value,
       fldproducer: producer,
-      expirydate: moment().format("YYYY-MM-DD"),
+      expirydate: moment(
+        this.newMessageForm.controls.expiryDateControl.value,
+      ).format("YYYY-MM-DD"),
       file: this.newMessageForm.controls.audioControl.value,
     });
   }
