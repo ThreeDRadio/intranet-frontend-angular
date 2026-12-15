@@ -11,7 +11,7 @@
     >
       <mat-option value="all">All</mat-option>
       @for (mt of this.mbStore.types(); track mt.type) {
-      <mat-option [value]="mt.type">{{ mt.type }}</mat-option>
+      <mat-option [value]="mt.type">{{ mt.description }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
