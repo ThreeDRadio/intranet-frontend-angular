@@ -21,6 +21,15 @@
     <button
       matFab
       extended
+      color="secondary"
+      [routerLink]="['/messages/view', msg.code]"
+    >
+      <mat-icon>info</mat-icon>
+      Info
+    </button>
+    <button
+      matFab
+      extended
       color="primary"
       [disabled]="!msg.available"
       (click)="play(msg)"
