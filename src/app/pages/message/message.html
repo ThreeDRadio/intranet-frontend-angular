@@ -1,3 +1,5 @@
-@if (this.code(); as code) {
-<h1>{{ code }}</h1>
-}
+@if (this.code(); as code) { @if (this.mbStore.isLoadingMessages()) {
+<h1>Loading {{ code }}...</h1>
+} @else { @if (this.msg(); as msg) {
+<h1>{{ msg.code }} - {{ msg.title }}</h1>
+} } }
