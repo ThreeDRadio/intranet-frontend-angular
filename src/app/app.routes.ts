@@ -17,6 +17,7 @@ import { PlaylistEditorPage } from "./pages/playlist-editor/playlist-editor";
 import { ShowPlaylistsPage } from "./pages/show-playlists/show-playlists";
 import { ViewMessagesPage } from "./pages/view-messages/view-messages";
 import { NewMessagePage } from "./pages/new-message/new-message";
+import { MessagePage } from "./pages/message/message";
 
 export const ROUTES: Routes = [
   {
@@ -36,6 +37,7 @@ export const ROUTES: Routes = [
       { path: "playlists/show/:id", component: ShowPlaylistsPage },
       { path: "messages", component: ViewMessagesPage },
       { path: "messages/new", component: NewMessagePage },
+      { path: "messages/view/:code", component: MessagePage },
     ],
   },
   {

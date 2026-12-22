@@ -46,6 +46,20 @@ export class MessageBankService {
     );
   }
 
+  getMessage(code: string): Observable<MessageBankSearchResult> {
+    const observable = this.mbApi.get(code);
+
+    return observable.pipe(
+      map((response: any) => {
+        const message: Message = response as Message;
+        return {
+          count: response.count ?? 0,
+          messages: [message],
+        };
+      }),
+    );
+  }
+
   searchMessages(
     type: string | undefined,
     current: boolean = true,

@@ -7,10 +7,11 @@ import { MatIconModule } from "@angular/material/icon";
 import { DurationService } from "../../services/duration.service";
 import { Store } from "@ngrx/store";
 import { PlayerActions } from "../../store/actions/player.actions";
+import { RouterLink } from "@angular/router";
 
 @Component({
   selector: "app-message-header",
-  imports: [MatCardModule, MatButtonModule, MatIconModule],
+  imports: [MatCardModule, MatButtonModule, MatIconModule, RouterLink],
   providers: [DateService, DurationService],
   templateUrl: "./message-header.html",
   styleUrl: "./message-header.scss",

@@ -89,6 +89,26 @@ export const MessageBankStore = signalStore(
         ),
       ),
 
+      fetchMessage: rxMethod<string>(
+        pipe(
+          tap({ next: () => patchState(store, { isLoadingMessages: true }) }),
+          switchMap((code: string) => {
+            return mbService.getMessage(code).pipe(
+              tapResponse({
+                next: (sr) =>
+                  patchState(store, (state) => ({
+                    messageCount: sr.count + 1,
+                    messages: [...state.messages, sr.messages[0]],
+                  })),
+                error: (err) =>
+                  console.error("Failed to fetch message " + code, err),
+                finalize: () => patchState(store, { isLoadingMessages: false }),
+              }),
+            );
+          }),
+        ),
+      ),
+
       fetchMessages: rxMethod<void>(
         pipe(
           tap({ next: () => patchState(store, { isLoadingMessages: true }) }),
@@ -183,6 +203,10 @@ export const MessageBankStore = signalStore(
         return store
           .types()
           .some((t) => t.type.toLowerCase() === mt?.toLowerCase());
+      },
+
+      hasMessage(code: string): boolean {
+        return store.messages().some((m) => m.code === code);
       },
     }),
   ),
