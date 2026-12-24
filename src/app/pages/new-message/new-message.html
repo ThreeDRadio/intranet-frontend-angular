@@ -4,17 +4,22 @@
   (ngSubmit)="onSubmit()"
   class="vertical-form"
 >
-  <mat-form-field>
+  <mat-form-field subscriptSizing="dynamic">
     <mat-label>Message Type</mat-label>
     <mat-select formControlName="messageTypeControl">
       @for (mt of messageTypes(); track mt.type) {
-      <mat-option [value]="mt"> {{ mt.description }} </mat-option>
+      <mat-option [value]="mt">{{ mt.type }}</mat-option>
       }
     </mat-select>
     @if (newMessageForm.get('state')?.hasError('required')) {
     <mat-error>Please choose a message type.</mat-error>
+    } @else {
+    <mat-hint>
+      {{ newMessageForm.controls.messageTypeControl.value?.description ?? "" }}
+    </mat-hint>
     }
   </mat-form-field>
+  @if (newMessageForm.controls.messageTypeControl.value) {
   <mat-form-field>
     <mat-label>Message Code</mat-label>
     <input
@@ -141,4 +146,5 @@
     @if (this.mbStore.upload()?.state === "in-progress") { Adding... } @else {
     Add Message }
   </button>
+  }
 </form>
