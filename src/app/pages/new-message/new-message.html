@@ -42,6 +42,8 @@
     <mat-error>Message code is <strong>required</strong></mat-error>
     } @else if (newMessageForm.controls.codeControl.hasError('codeTaken')) {
     <mat-error>That message code is already taken</mat-error>
+    } @else if (newMessageForm.controls.codeControl.hasError('maxlength')) {
+    <mat-error>Message code must be maximum 6 characters</mat-error>
     } @else if (newMessageForm.controls.codeControl.valid) {
     <mat-hint>Message code is available</mat-hint>
     }

@@ -114,7 +114,11 @@ export class NewMessagePage implements OnInit {
       Validators.required,
     ]),
     codeControl: new FormControl("", {
-      validators: [Validators.required, Validators.minLength(4)],
+      validators: [
+        Validators.required,
+        Validators.minLength(1),
+        Validators.maxLength(6),
+      ],
       asyncValidators: [messageCodeAvailableValidator()],
       updateOn: "change", // Use 'blur' if you only want to check when the user leaves the field
     }),
