@@ -58,14 +58,6 @@ export class DashboardComponent {
   private userService = inject(UserService);
   sidenavCollapsed = signal<boolean>(false);
 
-  hasPlaylists = computed(() => {
-    const user = this.userService.getLoggedInUser();
-    return (
-      user?.groups?.indexOf(Groups.Presenters) > -1 ||
-      user?.groups?.indexOf(Groups.PlaylistEditors) > -1
-    );
-  });
-
   hasMessageBank = computed(() => {
     const user = this.userService.getLoggedInUser();
     return user?.groups?.indexOf(Groups.MessageBank) > -1;
