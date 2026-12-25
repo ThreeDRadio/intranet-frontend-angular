@@ -6,18 +6,16 @@
         <mat-icon matListItemIcon>home</mat-icon>
         <span matListItemTitle class="hide-collapsed">Home</span>
       </a>
-      @if (hasPlaylists()) {
-        <h3 mat-subheader class="hide-collapsed">Logging Sheets</h3>
-        <hr class="show-collapsed" />
-        <a mat-list-item routerLink="/playlists/recent">
-          <mat-icon matListItemIcon>list</mat-icon>
-          <span matListItemTitle class="hide-collapsed">Recent Sheets</span>
-        </a>
-        <a mat-list-item routerLink="/playlists/new">
-          <mat-icon matListItemIcon>note_add</mat-icon>
-          <span matListItemTitle class="hide-collapsed">New Sheet</span>
-        </a>
-      }
+      <h3 mat-subheader class="hide-collapsed">Logging Sheets</h3>
+      <hr class="show-collapsed" />
+      <a mat-list-item routerLink="/playlists/recent">
+        <mat-icon matListItemIcon>list</mat-icon>
+        <span matListItemTitle class="hide-collapsed">Recent Sheets</span>
+      </a>
+      <a mat-list-item routerLink="/playlists/new">
+        <mat-icon matListItemIcon>note_add</mat-icon>
+        <span matListItemTitle class="hide-collapsed">New Sheet</span>
+      </a>
       <h3 mat-subheader class="hide-collapsed">Catalogue</h3>
       <hr class="show-collapsed" />
       <a mat-list-item routerLink="/new-releases">
