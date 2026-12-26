@@ -1,0 +1,151 @@
+<form
+  [formGroup]="newMessageForm"
+  (ngSubmit)="onSubmit()"
+  class="vertical-form"
+>
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>Message Type</mat-label>
+    <mat-select formControlName="messageTypeControl">
+      @for (mt of messageTypes(); track mt.type) {
+      <mat-option [value]="mt">{{ mt.type }}</mat-option>
+      }
+    </mat-select>
+    @if (newMessageForm.get('state')?.hasError('required')) {
+    <mat-error>Please choose a message type.</mat-error>
+    } @else {
+    <mat-hint>
+      {{ newMessageForm.controls.messageTypeControl.value?.description ?? "" }}
+    </mat-hint>
+    }
+  </mat-form-field>
+  @if (newMessageForm.controls.messageTypeControl.value) {
+  <mat-form-field>
+    <mat-label>Message Code</mat-label>
+    <input
+      #codeInput
+      type="text"
+      placeholder=""
+      matInput
+      formControlName="codeControl"
+    />
+    <!-- Optional: Spinner inside the right side of the input -->
+    @if (newMessageForm.controls.codeControl.pending) {
+    <mat-spinner matSuffix diameter="20"></mat-spinner>
+    }
+    <!-- Message shown while the backend check is running -->
+    @if (newMessageForm.controls.codeControl.pending) {
+    <mat-hint>Checking availability...</mat-hint>
+    }
+    <!-- Show user the problem if they exist -->
+    @if (newMessageForm.controls.codeControl.hasError('required')) {
+    <mat-error>Message code is <strong>required</strong></mat-error>
+    } @else if (newMessageForm.controls.codeControl.hasError('codeTaken')) {
+    <mat-error>That message code is already taken</mat-error>
+    } @else if (newMessageForm.controls.codeControl.hasError('maxlength')) {
+    <mat-error>Message code must be maximum 6 characters</mat-error>
+    } @else if (newMessageForm.controls.codeControl.valid) {
+    <mat-hint>Message code is available</mat-hint>
+    }
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Title</mat-label>
+    <input
+      #titleInput
+      type="text"
+      placeholder=""
+      matInput
+      formControlName="titleControl"
+    />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>End Cue</mat-label>
+    <input
+      #titleInput
+      type="text"
+      placeholder=""
+      matInput
+      formControlName="endCueControl"
+    />
+  </mat-form-field>
+  <mat-form-field>
+    <mat-label>Expiry Date</mat-label>
+    <input
+      #expiryInput
+      matInput
+      [matDatepicker]="picker"
+      [min]="this.dateService.getTomorrow()"
+      formControlName="expiryDateControl"
+    />
+    <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+  <mat-form-field
+    appearance="outline"
+    (click)="audioInput.click()"
+    style="cursor: pointer"
+  >
+    <mat-label>Audio File</mat-label>
+    <input
+      matInput
+      readonly
+      [value]="newMessageForm.value.audioControl?.name || ''"
+      placeholder="Choose an .mp3 or .wav file"
+    />
+
+    @if (newMessageForm.value.audioControl) {
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      aria-label="Clear selected audio file"
+      (click)="clearAudio($event, audioInput)"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+    }
+    <button
+      mat-icon-button
+      matSuffix
+      type="button"
+      aria-label="Select audio file"
+      (click)="$event.stopPropagation(); audioInput.click()"
+    >
+      <mat-icon>attach_file</mat-icon>
+    </button>
+
+    @if (newMessageForm.get('audioControl')?.hasError('required')) {
+    <mat-error>Audio file is required</mat-error>
+    }
+  </mat-form-field>
+  <input
+    #audioInput
+    type="file"
+    accept=".mp3,.wav"
+    hidden
+    (change)="onAudioSelected($event)"
+  />
+  <mat-form-field>
+    <mat-label>Producer</mat-label>
+    <input
+      #producerInput
+      type="text"
+      placeholder=""
+      matInput
+      formControlName="producerControl"
+    />
+  </mat-form-field>
+  @if (mbStore.upload(); as upload) { @if (upload.state === 'failed') {
+  <mat-error role="alert"> {{ upload.message }} </mat-error>
+  } }
+  <button
+    mat-button
+    mat-raised-button
+    matSuffix
+    type="submit"
+    [disabled]="newMessageForm.invalid || newMessageForm.pending|| this.mbStore.upload()?.state === 'in-progress'"
+  >
+    @if (this.mbStore.upload()?.state === "in-progress") { Adding... } @else {
+    Add Message }
+  </button>
+  }
+</form>
