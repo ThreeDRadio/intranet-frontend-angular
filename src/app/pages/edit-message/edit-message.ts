@@ -3,11 +3,11 @@ import { MessageBankStore } from "../../store/message-bank.store";
 
 @Component({
   imports: [],
-  selector: "app-message-page",
-  styleUrl: "./message.scss",
-  templateUrl: "./message.html",
+  selector: "app-edit-message",
+  styleUrl: "./edit-message.scss",
+  templateUrl: "./edit-message.html",
 })
-export class MessagePage implements OnInit {
+export class EditMessagePage implements OnInit {
   mbStore = inject(MessageBankStore);
   readonly code = input.required<string>();
   readonly msg = computed(() =>
