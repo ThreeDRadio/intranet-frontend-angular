@@ -21,21 +21,21 @@
     <button
       matFab
       extended
-      color="secondary"
-      [routerLink]="['/messages/view', msg.code]"
-    >
-      <mat-icon>info</mat-icon>
-      Info
-    </button>
-    <button
-      matFab
-      extended
       color="primary"
       [disabled]="!msg.available"
       (click)="play(msg)"
     >
       <mat-icon>play_circle_outline</mat-icon>
       Listen
+    </button>
+    <button
+      matFab
+      extended
+      color="secondary"
+      [routerLink]="['/messages/edit', msg.code]"
+    >
+      <mat-icon>edit</mat-icon>
+      Edit
     </button>
   </mat-card-actions>
 </mat-card>
